@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Feliz Natal (antecipado)! 🎄</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --red:#8B1E1E; --red-2:#A82424; --red-deep:#6B1414;
+    --cream:#FFF7E8; --paper:#FBF1DC; --gold:#D9A441;
+    --grape:#9BCB5B; --ink:#2A2118; --muted:#7A6A55;
+    --hand-display:'Caveat', cursive;
+    --hand-body:'Patrick Hand', cursive;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    font-family:var(--hand-body), "Comic Sans MS", cursive;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 800px at 50% -10%, #B02A2A 0%, transparent 60%),
+      radial-gradient(900px 700px at 90% 110%, #5A1010 0%, transparent 55%),
+      var(--red-deep);
+    min-height:100vh; overflow-x:hidden;
+  }
+  .bg{position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden}
+  .bg .star{position:absolute; color:#FFE9A8; opacity:.5; animation:twinkle 4s ease-in-out infinite}
+  .bg .star svg{display:block}
+  @keyframes twinkle{0%,100%{opacity:.15}50%{opacity:.85}}
+  .bg .bee-el{position:absolute; width:22px; height:22px; animation:drift 18s linear infinite}
+  @keyframes drift{
+    0%{transform:translate(-10vw,0) rotate(-4deg)}
+    50%{transform:translate(50vw,-18px) rotate(4deg)}
+    100%{transform:translate(110vw,0) rotate(-4deg)}
+  }
+  .corner{position:fixed; width:120px; height:120px; opacity:.18; z-index:0; pointer-events:none}
+  .corner.tl{top:-8px; left:-8px; transform:rotate(20deg)}
+  .corner.br{bottom:-8px; right:-8px; transform:rotate(200deg)}
+  .turtle{position:fixed; bottom:14px; left:50%; transform:translateX(-50%);
+    width:64px; height:48px; opacity:.28; z-index:0; animation:bob 6s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-6px)}}
+
+  .stage{position:relative; z-index:1; min-height:100vh; display:flex;
+    align-items:center; justify-content:center; padding:32px 16px}
+  .screen{width:100%; max-width:720px; display:none}
+  .screen.active{display:block; animation:fadeUp .6s ease both}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  .env-wrap{text-align:center}
+  .envelope{
+    position:relative; width:min(520px,86vw); aspect-ratio:3/2; margin:0 auto;
+    background:linear-gradient(160deg,#F3E4C4,#E8D4AC);
+    border-radius:8px; perspective:900px;
+    box-shadow:0 24px 60px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.25);
+    overflow:hidden; cursor:pointer;
+  }
+  .envelope .flap{
+    position:absolute; inset:0 0 auto 0; height:64%;
+    background:linear-gradient(180deg,#E6D0A4,#D8BC86);
+    clip-path:polygon(0 0,100% 0,50% 100%);
+    transform-origin:top center; backface-visibility:hidden;
+    transition:transform .7s cubic-bezier(.2,.8,.2,1);
+  }
+  .envelope.open .flap{transform:rotateX(-180deg)}
+  .envelope .heart-seal{
+    position:absolute; left:50%; top:62%; transform:translate(-50%,-50%);
+    width:78px; height:78px; cursor:pointer;
+    transition:opacity .4s, transform .4s;
+  }
+  .envelope .heart-seal svg{width:100%; height:100%; display:block}
+  .envelope.open .heart-seal{opacity:0; transform:translate(-50%,-50%) scale(.5)}
+  .heart-seal .pulse{animation:heartPulse 1.8s ease-in-out infinite}
+  @keyframes heartPulse{
+    0%,100%{transform:scale(1)}
+    15%{transform:scale(1.12)}
+    30%{transform:scale(1)}
+    45%{transform:scale(1.08)}
+  }
+  .env-to{position:absolute; left:0; right:0; bottom:13%; text-align:center;
+    color:#5A4326; font-family:var(--hand-display); font-size:1.6rem}
+  .env-to strong{font-size:1.7rem}
+
+  .btn{
+    font-family:var(--hand-body); font-size:1.05rem; cursor:pointer; font-weight:400;
+    background:linear-gradient(180deg,#E2B85A,#C99A33);
+    color:#2A2118; border:none; border-radius:999px;
+    padding:10px 24px; box-shadow:0 8px 20px rgba(0,0,0,.3);
+    transition:transform .15s, box-shadow .15s;
+  }
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:translateY(0) scale(.98)}
+  .btn:disabled{opacity:.6; cursor:default; transform:none}
+  .micro{color:rgba(255,247,232,.7); font-size:.95rem; margin-top:14px; font-family:var(--hand-body)}
+  .btn-ghost{
+    background:transparent; border:1.5px solid rgba(255,247,232,.55);
+    color:var(--cream); border-radius:999px; padding:8px 18px;
+    font-family:var(--hand-body); font-size:1rem; cursor:pointer;
+    transition:background .15s, border-color .15s;
+  }
+  .btn-ghost:hover{background:rgba(255,247,232,.12); border-color:var(--cream)}
+  .back-row{text-align:center; margin-top:18px}
+
+  .letter{
+    position:relative; overflow:hidden;
+    background:linear-gradient(180deg,#FFFBF0,#F6EAD2);
+    border-radius:6px; padding:clamp(24px,5vw,48px);
+    box-shadow:0 30px 70px rgba(0,0,0,.45);
+    border:1px solid rgba(210,180,130,.5);
+  }
+  .letter::before{
+    content:""; position:absolute; left:0; top:0; bottom:0; width:6px;
+    background:linear-gradient(180deg,var(--gold),var(--red-2)); opacity:.85;
+  }
+  .letter-deco{position:absolute; width:70px; height:70px; opacity:.5; pointer-events:none}
+  .letter-deco.tr{top:14px; right:14px; transform:rotate(15deg)}
+  .letter-deco.bl{bottom:10px; left:18px; transform:rotate(-20deg); opacity:.35}
+  .letter h1{font-family:var(--hand-display); font-size:clamp(2.2rem,6.5vw,2.8rem);
+    margin:0 0 18px; color:#3A2A17; letter-spacing:.5px; font-weight:600}
+  .letter p{line-height:1.75; margin:0 0 14px; color:#3E3124;
+    font-size:clamp(1.05rem,2.8vw,1.15rem); font-family:var(--hand-body)}
+  .letter .sign{margin-top:22px; color:#6A5334; font-family:var(--hand-display);
+    font-size:1.6rem; font-style:italic}
+  .letter .btn{margin-top:26px}
+
+  .card{
+    max-width:560px; margin:0 auto;
+    background:linear-gradient(180deg,#FFFBF0,#F3E6CC);
+    border-radius:12px; padding:clamp(22px,4vw,36px);
+    box-shadow:0 24px 60px rgba(0,0,0,.4);
+  }
+  .progress{display:flex; gap:10px; justify-content:center; margin:0 0 18px}
+  .dot{
+    width:32px; height:32px; border-radius:50%;
+    background:#EDE0C0; color:#8B7A5E;
+    display:grid; place-items:center;
+    font-family:var(--hand-body); font-size:.95rem; font-weight:700;
+    transition:all .3s;
+  }
+  .dot.current{background:var(--gold); color:#3A2A17; transform:scale(1.12);
+    box-shadow:0 0 0 3px rgba(217,164,65,.3)}
+  .dot.done{background:#7FB069; color:#fff}
+
+  .quiz-step{color:var(--muted); font-size:.85rem; letter-spacing:1.5px;
+    text-transform:uppercase; margin:0 0 8px; font-family:var(--hand-body)}
+  .card h2{margin:0 0 12px; color:#3A2A17;
+    font-family:var(--hand-display); font-size:clamp(1.7rem,5vw,2.1rem);
+    line-height:1.25; font-weight:600}
+  .funny{color:#6A5334; font-family:var(--hand-body); font-size:1.05rem;
+    margin:0 0 18px}
+  .quiz-input{
+    width:100%; font-family:var(--hand-body); font-size:1.1rem;
+    padding:12px 14px; border-radius:10px; border:1.5px solid #D8C4A0;
+    background:#FFFDF7; color:var(--ink); outline:none;
+  }
+  .quiz-input:focus{border-color:var(--gold); box-shadow:0 0 0 3px rgba(217,164,65,.25)}
+  .options{display:flex; flex-direction:column; gap:10px; margin:6px 0 4px}
+  .opt{
+    font-family:var(--hand-body); font-size:1.05rem; text-align:left;
+    background:#FFFDF7; border:1.5px solid #D8C4A0; border-radius:10px;
+    padding:12px 16px; cursor:pointer; color:var(--ink);
+    transition:background .15s, border-color .15s, transform .1s;
+  }
+  .opt:hover{background:#FFF3D6; border-color:var(--gold)}
+  .opt:active{transform:scale(.98)}
+  .opt.correct{background:#DDF3E4; border-color:#2E7D4F; color:#1E5A36}
+  .opt.wrong{background:#FBE0DD; border-color:var(--red); color:#7A1A1A}
+
+  .pets{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:6px 0 4px}
+  .pet{
+    background:#FFFDF7; border:1.5px solid #D8C4A0; border-radius:12px;
+    padding:10px 6px 8px; cursor:pointer; text-align:center;
+    transition:background .15s, border-color .15s, transform .1s;
+    font-family:var(--hand-body);
+  }
+  .pet:hover{background:#FFF3D6; border-color:var(--gold)}
+  .pet:active{transform:scale(.96)}
+  .pet svg{width:56px; height:56px; display:block; margin:0 auto 4px}
+  .pet .pet-name{font-size:.95rem; color:var(--ink); display:block}
+  .pet.correct{background:#DDF3E4; border-color:#2E7D4F}
+  .pet.wrong{background:#FBE0DD; border-color:var(--red)}
+
+  .feedback{margin:12px 0 0; font-size:1rem; min-height:1.2em; font-family:var(--hand-body)}
+  .feedback.ok{color:#2E7D4F}
+  .feedback.err{color:var(--red)}
+  .hint{color:var(--muted); font-size:.95rem; margin-top:8px; font-family:var(--hand-body)}
+  @keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}
+    30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}
+  .shake{animation:shake .5s}
+
+  .reveal-wrap{text-align:center; padding:40px 16px}
+  .present-box{
+    width:140px; height:140px; margin:0 auto 28px;
+    animation:boxWiggle .9s ease-in-out infinite;
+    transform-origin:50% 90%;
+  }
+  .present-box svg{width:100%; height:100%; display:block}
+  @keyframes boxWiggle{
+    0%,100%{transform:rotate(-4deg)}
+    50%{transform:rotate(4deg)}
+  }
+  .reveal-text{font-family:var(--hand-display); color:#FFE9A8;
+    font-size:clamp(1.8rem,5.5vw,2.4rem); letter-spacing:1px}
+  .reveal-text .dots::after{
+    content:""; display:inline-block; width:1.5em; text-align:left;
+    animation:dotsAnim 1.4s steps(4,end) infinite;
+  }
+  @keyframes dotsAnim{
+    0%{content:""}
+    25%{content:"."}
+    50%{content:".."}
+    75%{content:"..."}
+    100%{content:""}
+  }
+
+  .ticket{
+    position:relative; max-width:520px; margin:0 auto;
+    background:#FFFBF0; border-radius:14px; padding:26px 26px 22px;
+    box-shadow:0 24px 60px rgba(0,0,0,.45);
+    border:1px solid rgba(210,180,130,.6);
+  }
+  .ticket::before,.ticket::after{
+    content:""; position:absolute; width:22px; height:22px; border-radius:50%;
+    background:var(--red-deep); top:52%; transform:translateY(-50%);
+  }
+  .ticket::before{left:-11px}
+  .ticket::after{right:-11px}
+  .ticket-top{display:flex; justify-content:space-between; align-items:baseline; gap:12px}
+  .ticket-label{color:var(--muted); font-size:.85rem; letter-spacing:1.5px;
+    text-transform:uppercase; font-family:var(--hand-body)}
+  .ticket-value{font-family:var(--hand-display); font-size:clamp(2.6rem,7.5vw,3.2rem);
+    color:#3A2A17; font-weight:600}
+  .ticket-divider{border-top:2px dashed #D8C4A0; margin:18px -26px}
+  .ticket-note{color:#5A4326; font-size:1.1rem; line-height:1.65; margin:0 0 16px;
+    font-family:var(--hand-body)}
+
+  .oops-card{
+    background:linear-gradient(180deg,#FFF7E0,#F6E7C4);
+    border:2px dashed #D8C4A0;
+    border-radius:12px;
+    padding:20px 18px 18px;
+    text-align:center;
+    margin:8px 0 4px;
+  }
+  .oops-title{
+    font-family:var(--hand-display);
+    font-size:clamp(2rem,6vw,2.6rem);
+    color:#8B1E1E;
+    margin:0 0 10px;
+    font-weight:600;
+    letter-spacing:.5px;
+  }
+  .oops-message{
+    font-family:var(--hand-body);
+    color:#5A4326;
+    font-size:1.08rem;
+    line-height:1.65;
+    margin:0 0 18px;
+  }
+  .oops-card .btn{font-size:1.1rem; padding:12px 26px}
+
+  .code-block{background:#F0E4C8; border:1px dashed #C9B58A; border-radius:10px;
+    padding:14px; margin:0 0 14px}
+  .code-block .code-label{font-family:var(--hand-body); color:var(--muted);
+    font-size:.85rem; margin:0 0 6px; letter-spacing:.5px}
+  .code-block .code-value{font-family:ui-monospace,Menlo,Consolas,monospace;
+    font-size:1.05rem; letter-spacing:1px; word-break:break-all; color:#3E3124}
+  .sign-off{text-align:center; color:rgba(255,247,232,.85); margin-top:26px;
+    font-family:var(--hand-display); font-size:1.6rem}
+
+  .confetti{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:50}
+  .confetti span{position:absolute; width:8px; height:12px; border-radius:2px; animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg); opacity:.15}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-star" viewBox="0 0 24 24">
+      <path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.4 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-bee" viewBox="0 0 24 24">
+      <ellipse cx="9" cy="8" rx="3" ry="2" fill="#fff" opacity=".85" transform="rotate(-20 9 8)"/>
+      <ellipse cx="15" cy="8" rx="3" ry="2" fill="#fff" opacity=".85" transform="rotate(20 15 8)"/>
+      <ellipse cx="12" cy="13" rx="6" ry="4" fill="#D9A441"/>
+      <path d="M8.5 11v4M11.5 10v6M14.5 10v6M17.5 11v4" stroke="#2A2118" stroke-width="1.1" stroke-linecap="round"/>
+      <circle cx="19" cy="12.5" r="1.6" fill="#2A2118"/>
+      <path d="M19 10.8l1.5-1.4M19 14.2l1.5 1.4" stroke="#2A2118" stroke-width="1" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-grape" viewBox="0 0 24 24">
+      <path d="M12 7c0-2 1-3 3-3" stroke="#3E6B2E" stroke-width="1.5" fill="none"/>
+      <g fill="#9BCB5B">
+        <circle cx="9" cy="10" r="3"/><circle cx="15" cy="10" r="3"/>
+        <circle cx="7" cy="15" r="3"/><circle cx="12" cy="14" r="3"/><circle cx="17" cy="15" r="3"/>
+        <circle cx="10" cy="19" r="3"/><circle cx="14" cy="19" r="3"/>
+      </g>
+    </symbol>
+    <symbol id="i-peony" viewBox="0 0 24 24">
+      <g fill="#E9A6B8">
+        <ellipse cx="12" cy="6" rx="3.4" ry="5"/>
+        <ellipse cx="17.5" cy="10" rx="3.4" ry="5" transform="rotate(60 17.5 10)"/>
+        <ellipse cx="16" cy="16.5" rx="3.4" ry="5" transform="rotate(120 16 16.5)"/>
+        <ellipse cx="8" cy="16.5" rx="3.4" ry="5" transform="rotate(-120 8 16.5)"/>
+        <ellipse cx="6.5" cy="10" rx="3.4" ry="5" transform="rotate(-60 6.5 10)"/>
+      </g>
+      <circle cx="12" cy="12" r="2.4" fill="#F7D774"/>
+    </symbol>
+    <symbol id="i-turtle" viewBox="0 0 32 24">
+      <ellipse cx="16" cy="14" rx="10" ry="7" fill="#4E8C5A"/>
+      <ellipse cx="16" cy="14" rx="7" ry="4.5" fill="#7FB069"/>
+      <circle cx="27" cy="12" r="3.5" fill="#7FB069"/>
+      <circle cx="28" cy="11" r=".8" fill="#1f2a1f"/>
+      <rect x="6" y="18" width="4" height="4" rx="2" fill="#4E8C5A"/>
+      <rect x="22" y="18" width="4" height="4" rx="2" fill="#4E8C5A"/>
+    </symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24">
+      <path d="M12 21s-7.5-4.7-10-9.3C.3 8.2 2.6 4.5 6.3 4.5c2 0 3.7 1.1 4.7 2.8 1-1.7 2.7-2.8 4.7-2.8 3.7 0 6 3.7 4.3 7.2C19.5 16.3 12 21 12 21z"
+            fill="#B3261E" stroke="#7A1A1A" stroke-width="1"/>
+      <circle cx="9" cy="9" r="2" fill="#fff" opacity=".35"/>
+    </symbol>
+    <symbol id="i-cat" viewBox="0 0 24 24">
+      <path d="M4 10L3 3l5 3h8l5-3-1 7v6a4 4 0 01-4 4H8a4 4 0 01-4-4z" fill="#D9A441"/>
+      <circle cx="9" cy="12" r="1.2" fill="#2A2118"/><circle cx="15" cy="12" r="1.2" fill="#2A2118"/>
+      <path d="M12 15l-1.2 1.2M12 15l1.2 1.2" stroke="#2A2118" stroke-width="1" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-dog" viewBox="0 0 24 24">
+      <ellipse cx="12" cy="14" rx="7" ry="6" fill="#C98F4A"/>
+      <ellipse cx="7" cy="9" rx="2.5" ry="4" fill="#8B5A2B" transform="rotate(-25 7 9)"/>
+      <ellipse cx="17" cy="9" rx="2.5" ry="4" fill="#8B5A2B" transform="rotate(25 17 9)"/>
+      <circle cx="9.5" cy="13" r="1.1" fill="#2A2118"/><circle cx="14.5" cy="13" r="1.1" fill="#2A2118"/>
+      <ellipse cx="12" cy="16" rx="2" ry="1.4" fill="#2A2118"/>
+    </symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24">
+      <path d="M2 12c3-4 8-5 12-2l6-3-2 5 2 5-6-3c-4 3-9 2-12-2z" fill="#4A9BC9"/>
+      <circle cx="8" cy="11.5" r="1" fill="#fff"/><circle cx="8.3" cy="11.5" r=".5" fill="#2A2118"/>
+    </symbol>
+    <symbol id="i-butterfly" viewBox="0 0 24 24">
+      <path d="M12 12C7 4 1 6 2 12c.6 3.4 5 5.6 10 0z" fill="#E9A6B8"/>
+      <path d="M12 12c5-8 11-6 10 0-.6 3.4-5 5.6-10 0z" fill="#F7C7D6"/>
+      <rect x="11.3" y="8" width="1.4" height="9" rx=".7" fill="#2A2118"/>
+    </symbol>
+    <symbol id="i-bird" viewBox="0 0 24 24">
+      <path d="M3 14c4-6 10-6 14-2l5-3-2 5c-2 3-6 4-10 3-2.5-.6-5-1.8-7-3z" fill="#7FB069"/>
+      <circle cx="8" cy="11.5" r="1" fill="#fff"/><circle cx="8.3" cy="11.5" r=".5" fill="#2A2118"/>
+      <path d="M6 14l-3 2" stroke="#D9A441" stroke-width="1.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-giftbox" viewBox="0 0 100 100">
+      <rect x="15" y="45" width="70" height="45" rx="4" fill="#B3261E"/>
+      <rect x="15" y="45" width="70" height="12" fill="#7A1A1A"/>
+      <rect x="15" y="45" width="12" height="45" fill="#D9A441"/>
+      <rect x="73" y="45" width="12" height="45" fill="#D9A441"/>
+      <rect x="10" y="35" width="80" height="16" rx="3" fill="#D9A441"/>
+      <rect x="44" y="35" width="12" height="16" fill="#B3261E"/>
+      <path d="M50 35c-6-14-22-12-18-2 2 6 12 4 18 2z" fill="#D9A441"/>
+      <path d="M50 35c6-14 22-12 18-2-2 6-12 4-18 2z" fill="#D9A441"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="bg" id="bg"></div>
+<svg class="corner tl" viewBox="0 0 24 24"><use href="#i-grape"/></svg>
+<svg class="corner br" viewBox="0 0 24 24"><use href="#i-grape"/></svg>
+<svg class="turtle" viewBox="0 0 32 24"><use href="#i-turtle"/></svg>
+
+<main class="stage">
+
+  <section class="screen active" id="screen-envelope">
+    <div class="env-wrap">
+      <div class="envelope" id="envelope">
+        <div class="flap"></div>
+        <div class="heart-seal" id="heart-seal" role="button" tabindex="0"
+             aria-label="Abrir a cartinha">
+          <svg viewBox="0 0 24 24" class="pulse"><use href="#i-heart"/></svg>
+        </div>
+        <div class="env-to">Para: <strong id="env-to">Beatriz Ortega</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-letter">
+    <article class="letter">
+      <svg class="letter-deco tr" viewBox="0 0 24 24"><use href="#i-peony"/></svg>
+      <svg class="letter-deco bl" viewBox="0 0 24 24"><use href="#i-bee"/></svg>
+      <h1 id="letter-title">Para: Beatriz Ortega</h1>
+      <div id="letter-body"></div>
+      <p class="sign" id="letter-sign">— Luíza</p>
+      <button class="btn" id="btn-to-quiz">Fazer Luiza Quiz</button>
+    </article>
+  </section>
+
+  <section class="screen" id="screen-quiz">
+    <div class="card" id="quiz-card">
+      <div class="progress" id="progress"></div>
+      <p class="quiz-step" id="quiz-step">Obstáculo 1 de 3</p>
+      <h2 id="quiz-prompt"></h2>
+      <p class="funny" id="quiz-funny"></p>
+      <div id="quiz-body"></div>
+      <button class="btn" id="quiz-submit" style="display:none">Confirmar</button>
+      <p class="feedback" id="quiz-feedback" aria-live="polite"></p>
+      <p class="hint" id="quiz-hint" hidden></p>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-reveal">
+    <div class="reveal-wrap">
+      <div class="present-box">
+        <svg viewBox="0 0 100 100"><use href="#i-giftbox"/></svg>
+      </div>
+      <p class="reveal-text">abrindo com calma<span class="dots"></span></p>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-gift">
+    <div class="ticket">
+      <div class="ticket-top">
+        <span class="ticket-label" id="gift-label">Presente de Natal</span>
+        <span class="ticket-value" id="gift-value">R$ 150</span>
+      </div>
+      <div class="ticket-divider"></div>
+      <div id="gift-body"></div>
+    </div>
+
+    <div class="back-row">
+      <button class="btn-ghost" id="btn-back-letter">Voltar pra cartinha</button>
+    </div>
+
+    <p class="sign-off" id="signoff"></p>
+  </section>
+
+</main>
+
+<div class="confetti" id="confetti"></div>
+
+<script>
+/* =====================================================================
+   EDITE AQUI
+   ===================================================================== */
+
+const CONFIG = {
+
+  to: "Bia",
+  from: "Luíza",
+
+  letterTitle: "Feliz Natal, professora Helena! 🎄",
+
+  letter: [
+    "Lembra daquele site de aniversário? Esta é a versão natalina dele. Mesma ideia, mas com um pouquinho de jingle bells.",
+    "Resolvi fazer um revival daquele presente porque, assim como naquela época, eu ainda desejo muito carinho todos os dias e sempre na sua vida e que todo o tipo de coisas boas, gentis e generosas cruzem seu caminho. Assim como naquela época, ainda admiro você por quem você é, celebrando e agradecendo sua existência. E assim como naquela época, só quero que você seja feliz e pensar na sua felicidade é o suficiente pra me deixar feliz também.",
+    "Mesmo as coisas estando complicadas e os dias não tendo sido fáceis pra nós, mesmo com tanta coisa que tenho que recuperar e reparar, mesmo com tantos sentimentos espalhados, gostaria que você soubesse que você é uma das minhas pessoas favoritas no mundo inteiro, você é importante pra mim e sou feliz que você faça parte do meu mundo, sou feliz por ter conhecido você, a pessoa que mudou tanta coisa em mim e continua mudando. Obrigada por tudo, tudo mesmo: o bom, o ruim e o comum. Quando penso em tudo até aqui, fico feliz que tenha sido com você. Desde trocar mensagens na Alcateia falando sobre o XG até cada ligação, cada encontro e reencontro, cada date, tudo, te agradeço por tudo. Essa besteirinha aqui é uma das minhas formas de agradecer também.",
+    "Enfim, eu não queria só jogar dinheiro na sua conta porque seria meio sem graça, então decidi fazer essa firula. Depois de pensar no que fazer, resolvi criar algo inspirado em um dos meus assuntos favoritos nesse mundo: você. Esta página contém elementos que me lembram você e é por isso que tem algumas estrelas, abelhas e tartarugas flutuando por aí.",
+    "Seu presente está nessa página, mas antes de chegar nele tomei a liberdade de assumir o 'Bia Quiz' e fazer meu próprio quiz, inspirado em você. Não será um desafio difícil, prometo.",
+    "Espero que goste!!! ❤️"
+  ],
+  sign: "— Luíza",
+
+  steps: [
+    {
+      type: "choice",
+      prompt: "Dos seus artistas favoritos, qual deles é o responsável por termos nos conhecido?",
+      options: ["Björk", "Wolf Alice", "Racionais MCs", "XG"],
+      correct: "XG",
+      hint: "Dica: Tokio Marine Hall, 25 de abril de 2025.",
+      funny: "Um desses aí foi nosso cupido."
+    },
+    {
+      type: "input",
+      prompt: "Dos seus animes favoritos, qual é o título daquele que tem a dupla Gon e Killua?",
+      acceptContains: ["hxh", "hunterxhunter"],
+      hint: "Dica: dois caçadores.",
+      funny: "Digite:"
+    },
+    {
+      type: "pets",
+      prompt: "Clique no animal que representa Aipim e Baby.",
+      pets: [
+        { id: "cat",    label: "Gato",      icon: "i-cat" },
+        { id: "dog",    label: "Cachorro",  icon: "i-dog" },
+        { id: "fish",   label: "Peixe",     icon: "i-fish" },
+        { id: "butter", label: "Borboleta", icon: "i-butterfly" },
+        { id: "bird",   label: "Pássaro",   icon: "i-bird" },
+        { id: "turtle", label: "Tartaruga", icon: "i-turtle" }
+      ],
+      correctPet: "cat",
+      hint: "Dica: eles miam, amassam pãozinho e caçam insetos.",
+      funny: "Sei que você gosta de vários bichinhos, mas só um deles é a resposta."
+    }
+  ],
+
+  gift: {
+    label: "Seu presente de Natal está aqui!",
+    value: "R$ 150",
+
+    mode: "oops",
+
+    oopsTitle: "Eita!",
+    oopsMessage: "O TDAH atacou e esqueci de colocar o PIX. Se não for muito incômodo, me dá um salve que eu resolvo rapidinho. 😅",
+    whatsapp: "5531986587234",
+    whatsappText: "Site legalzinho, mas cadê o PIX? 💸"
+  },
+
+  signoff: "Aproveite seu presente. Você merece!"
+};
+
+/* ===================================================================== */
+
+const $  = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const rand = (a,b) => a + Math.random() * (b - a);
+
+function norm(s){
+  return (s || "").toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ").trim();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  $("#env-to").textContent = CONFIG.to;
+  $("#letter-title").textContent = CONFIG.letterTitle;
+  $("#letter-sign").textContent = CONFIG.sign;
+  $("#signoff").textContent = CONFIG.signoff;
+
+  const body = $("#letter-body");
+  CONFIG.letter.forEach(p => {
+    const el = document.createElement("p");
+    el.textContent = p;
+    body.appendChild(el);
+  });
+
+  const bg = $("#bg");
+  for (let i = 0; i < 46; i++){
+    const s = document.createElement("span");
+    s.className = "star";
+    const size = rand(8, 18);
+    s.style.left = rand(0, 100) + "%";
+    s.style.top  = rand(0, 100) + "%";
+    s.style.width = s.style.height = size + "px";
+    s.style.animationDelay = rand(0, 4) + "s";
+    s.style.animationDuration = rand(3, 6) + "s";
+    s.innerHTML = '<svg viewBox="0 0 24 24" width="100%" height="100%"><use href="#i-star"/></svg>';
+    bg.appendChild(s);
+  }
+  for (let i = 0; i < 3; i++){
+    const b = document.createElement("span");
+    b.className = "bee-el";
+    b.style.top = rand(8, 70) + "%";
+    b.style.animationDuration = rand(14, 26) + "s";
+    b.style.animationDelay = rand(0, 8) + "s";
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="100%" height="100%"><use href="#i-bee"/></svg>';
+    bg.appendChild(b);
+  }
+
+  const seal = $("#heart-seal");
+  seal.addEventListener("click", openEnvelope);
+  seal.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openEnvelope(); }
+  });
+
+  $("#btn-to-quiz").addEventListener("click", () => {
+    currentStep = 0;
+    showScreen("#screen-quiz");
+    renderStep();
+  });
+
+  $("#btn-back-letter").addEventListener("click", () => {
+    showScreen("#screen-letter");
+  });
+
+  $("#gift-label").textContent = CONFIG.gift.label;
+  $("#gift-value").textContent = CONFIG.gift.value;
+  renderGiftBody();
+});
+
+function openEnvelope(){
+  const env = $("#envelope");
+  if (env.classList.contains("open")) return;
+  env.classList.add("open");
+  setTimeout(() => showScreen("#screen-letter"), 650);
+}
+
+function showScreen(id){
+  $$(".screen").forEach(s => s.classList.remove("active"));
+  $(id).classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+let currentStep = 0;
+
+function renderProgress(){
+  const container = $("#progress");
+  container.innerHTML = "";
+  CONFIG.steps.forEach((_, i) => {
+    const dot = document.createElement("span");
+    dot.className = "dot";
+    if (i < currentStep) dot.classList.add("done");
+    if (i === currentStep) dot.classList.add("current");
+    dot.textContent = i < currentStep ? "✓" : (i + 1);
+    container.appendChild(dot);
+  });
+}
+
+function renderStep(){
+  const step = CONFIG.steps[currentStep];
+  const feedback = $("#quiz-feedback");
+  const hint = $("#quiz-hint");
+  const submit = $("#quiz-submit");
+
+  renderProgress();
+
+  $("#quiz-step").textContent = `Obstáculo ${currentStep + 1} de ${CONFIG.steps.length}`;
+  $("#quiz-prompt").textContent = step.prompt;
+  $("#quiz-funny").textContent = step.funny || "";
+
+  feedback.textContent = "";
+  feedback.className = "feedback";
+  hint.hidden = true;
+  hint.textContent = step.hint || "";
+
+  const body = $("#quiz-body");
+  body.innerHTML = "";
+  submit.style.display = "none";
+  submit.disabled = false;
+
+  if (step.type === "input"){
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "quiz-input";
+    input.id = "quiz-input";
+    input.autocomplete = "off";
+    input.setAttribute("autocapitalize", "off");
+    input.spellcheck = false;
+    input.placeholder = "Digita aqui…";
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") submitInputAnswer();
+    });
+    body.appendChild(input);
+    submit.style.display = "";
+    submit.textContent = "Confirmar";
+    submit.onclick = submitInputAnswer;
+    setTimeout(() => input.focus(), 80);
+  } else if (step.type === "choice"){
+    const wrap = document.createElement("div");
+    wrap.className = "options";
+    step.options.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.className = "opt";
+      btn.type = "button";
+      btn.textContent = opt;
+      btn.addEventListener("click", () => handleChoice(btn, opt, step));
+      wrap.appendChild(btn);
+    });
+    body.appendChild(wrap);
+  } else if (step.type === "pets"){
+    const wrap = document.createElement("div");
+    wrap.className = "pets";
+    step.pets.forEach(p => {
+      const btn = document.createElement("button");
+      btn.className = "pet";
+      btn.type = "button";
+      btn.dataset.id = p.id;
+      btn.innerHTML = `
+        <svg viewBox="0 0 24 24"><use href="#${p.icon}"/></svg>
+        <span class="pet-name">${p.label}</span>`;
+      btn.addEventListener("click", () => handlePet(btn, step));
+      wrap.appendChild(btn);
+    });
+    body.appendChild(wrap);
+  }
+}
+
+function submitInputAnswer(){
+  const step = CONFIG.steps[currentStep];
+  const input = $("#quiz-input");
+  const feedback = $("#quiz-feedback");
+
+  if (!input) return;
+  const val = norm(input.value);
+  if (!val) { input.focus(); return; }
+  const compact = val.replace(/\s+/g, "");
+
+  const ok = (step.acceptContains || []).some(t => {
+    const nt = norm(t);
+    return val.includes(nt) || compact.includes(nt.replace(/\s+/g, ""));
+  });
+
+  if (ok){
+    feedback.textContent = "Isso! ✦";
+    feedback.className = "feedback ok";
+    input.disabled = true;
+    $("#quiz-submit").disabled = true;
+    advanceAfterDelay();
+  } else {
+    feedback.textContent = "Não foi essa. Tenta de novo.";
+    feedback.className = "feedback err";
+    $("#quiz-hint").hidden = false;
+    shakeCard();
+    input.select();
+  }
+}
+
+function handleChoice(btn, opt, step){
+  const feedback = $("#quiz-feedback");
+  const body = $("#quiz-body");
+  if (opt === step.correct){
+    btn.classList.add("correct");
+    feedback.textContent = "Isso! ✦";
+    feedback.className = "feedback ok";
+    disableOptions(body);
+    advanceAfterDelay();
+  } else {
+    btn.classList.add("wrong");
+    feedback.textContent = "Não foi essa. Tenta de novo.";
+    feedback.className = "feedback err";
+    $("#quiz-hint").hidden = false;
+    shakeCard();
+    setTimeout(() => btn.classList.remove("wrong"), 600);
+  }
+}
+
+function handlePet(btn, step){
+  const feedback = $("#quiz-feedback");
+  const body = $("#quiz-body");
+  if (btn.dataset.id === step.correctPet){
+    btn.classList.add("correct");
+    feedback.textContent = "Miaucertou! São eles mesmos!";
+    feedback.className = "feedback ok";
+    disableOptions(body);
+    advanceAfterDelay();
+  } else {
+    btn.classList.add("wrong");
+    feedback.textContent = "Não é esse. Olha bem nos olhinhos.";
+    feedback.className = "feedback err";
+    $("#quiz-hint").hidden = false;
+    shakeCard();
+    setTimeout(() => btn.classList.remove("wrong"), 600);
+  }
+}
+
+function disableOptions(container){
+  container.querySelectorAll("button").forEach(b => b.disabled = true);
+}
+
+function advanceAfterDelay(){
+  setTimeout(() => {
+    currentStep++;
+    if (currentStep >= CONFIG.steps.length){
+      showReveal();
+    } else {
+      renderStep();
+    }
+  }, 900);
+}
+
+function shakeCard(){
+  const card = $("#quiz-card");
+  card.classList.remove("shake");
+  void card.offsetWidth;
+  card.classList.add("shake");
+}
+
+function showReveal(){
+  showScreen("#screen-reveal");
+  setTimeout(() => {
+    launchConfetti();
+    showScreen("#screen-gift");
+  }, 2200);
+}
+
+function renderGiftBody(){
+  const container = $("#gift-body");
+  container.innerHTML = "";
+  const g = CONFIG.gift;
+
+  if (g.mode === "oops"){
+    const card = document.createElement("div");
+    card.className = "oops-card";
+
+    const title = document.createElement("h3");
+    title.className = "oops-title";
+    title.textContent = g.oopsTitle;
+
+    const msg = document.createElement("p");
+    msg.className = "oops-message";
+    msg.textContent = g.oopsMessage;
+
+    const btn = document.createElement("button");
+    btn.className = "btn";
+    btn.type = "button";
+    btn.textContent = "Enviar aviso 📲";
+    btn.addEventListener("click", e => notifySaw(e.currentTarget));
+
+    card.append(title, msg, btn);
+    container.appendChild(card);
+
+  } else if (g.mode === "message"){
+    const p = document.createElement("p");
+    p.className = "ticket-note";
+    p.textContent = g.message;
+    container.appendChild(p);
+
+  } else if (g.mode === "code"){
+    container.appendChild(makeCodeBlock("Código", g.code));
+
+  } else if (g.mode === "codes"){
+    g.codes.forEach(c => container.appendChild(makeCodeBlock(c.label, c.code)));
+  }
+}
+
+function makeCodeBlock(label, code){
+  const div = document.createElement("div");
+  div.className = "code-block";
+  div.innerHTML = `<p class="code-label">${label}</p><div class="code-value">${code}</div>`;
+  return div;
+}
+
+function notifySaw(btn){
+  const phone = (CONFIG.gift.whatsapp || "").replace(/\D/g, "");
+  const text = CONFIG.gift.whatsappText || "Vi o site!";
+
+  if (phone){
+    const url = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+    window.open(url, "_blank", "noopener");
+    return;
+  }
+
+  const done = () => {
+    const old = btn.textContent;
+    btn.textContent = "Copiado! Cola no chat 💛";
+    setTimeout(() => { btn.textContent = old; }, 2200);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(done);
+  } else {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch(e) {}
+    ta.remove();
+    done();
+  }
+}
+
+function launchConfetti(){
+  const colors = ["#D9A441","#9BCB5B","#E9A6B8","#FFF7E8","#B3261E","#7FB069"];
+  const layer = $("#confetti");
+  layer.innerHTML = "";
+  for (let i = 0; i < 40; i++){
+    const c = document.createElement("span");
+    c.style.left = rand(0, 100) + "vw";
+    c.style.top  = "-20px";
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.animationDuration = rand(1.8, 3.4) + "s";
+    c.style.animationDelay = rand(0, 0.6) + "s";
+    c.style.transform = `rotate(${rand(0, 360)}deg)`;
+    layer.appendChild(c);
+    setTimeout(() => c.remove(), 4500);
+  }
+}
+</script>
+</body>
+</html>
